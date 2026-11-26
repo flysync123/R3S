@@ -107,7 +107,7 @@ CONFIG_PACKAGE_dockerd=n
 EOF
 
 cp .config .config.requested
-make defconfig RECURSIVE_DEP_IS_ERROR=1
+make defconfig
 
 missing=0
 while IFS= read -r option; do

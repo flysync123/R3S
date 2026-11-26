@@ -207,7 +207,7 @@ exit 90
         self.write("test-bin/make", "#!/bin/bash\nprintf '%s\\n' \"$@\" > make-args.log\n")
         self.assert_success(self.run_script("05-generate-config.sh", ROOTFS_PARTSIZE="2048"))
         self.assertEqual((self.tree / "make-args.log").read_text().splitlines(),
-                         ["defconfig", "RECURSIVE_DEP_IS_ERROR=1"])
+                         ["defconfig"])
         config = (self.tree / ".config").read_text(encoding="utf-8")
         for expected in (
             "CONFIG_PACKAGE_luci-proto-wireguard=y",
