@@ -63,16 +63,20 @@ jobs:
       - name: 克隆 ImmortalWrt 源码
         run: git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" openwrt
 
-      - name: 更新与安装 Feeds
+      - name: 更新 Feeds 索引 (feeds update)
         run: |
           cd openwrt
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
 
       - name: 导入 localClash 与 immortalwrt-source/files 覆盖层
         run: |
           cd openwrt
           bash "$GITHUB_WORKSPACE/immortalwrt-source/03-prepare-packages.sh"
+
+      - name: 安装 Feeds 包索引 (feeds install)
+        run: |
+          cd openwrt
+          ./scripts/feeds install -a
 
       - name: 生成并校验目标配置 (.config)
         run: |

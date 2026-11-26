@@ -10,7 +10,7 @@ ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE:-4096}
 for value in "$TARGET" "$SUBTARGET" "$PROFILE"; do
     [[ "$value" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "ERROR: 非法目标配置: $value" >&2; exit 1; }
 done
-[[ "$ROOTFS_PARTSIZE" =~ ^[0-9]+$ ]] && [ "$ROOTFS_PARTSIZE" -ge 128 ] || {
+[[ "$ROOTFS_PARTSIZE" =~ ^[1-9][0-9]*$ ]] && [ "$ROOTFS_PARTSIZE" -ge 128 ] || {
     echo "ERROR: ROOTFS_PARTSIZE 必须是至少 128 MiB 的整数。" >&2
     exit 1
 }
@@ -115,6 +115,13 @@ while IFS= read -r option; do
         CONFIG_*=y|CONFIG_TARGET_ROOTFS_PARTSIZE=*)
             if ! grep -Fqx -- "$option" .config; then
                 printf 'Required configuration was dropped or changed: %s\n' "$option" >&2
+                missing=1
+            fi
+            ;;
+        CONFIG_*=n)
+            enabled="${option%=n}=y"
+            if grep -Fqx -- "$enabled" .config; then
+                printf 'Excluded configuration was unexpectedly enabled: %s\n' "$enabled" >&2
                 missing=1
             fi
             ;;

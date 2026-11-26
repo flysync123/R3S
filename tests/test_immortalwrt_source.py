@@ -74,6 +74,8 @@ class SourceRouteTest(unittest.TestCase):
         for path in list((ROOT / "immortalwrt-source").glob("*.sh")) + [ROOT / "immortalwrt-source/dependencies.conf"]:
             text = path.read_text(encoding="utf-8")
             self.assertNotRegex(text, r'(?<![A-Za-z0-9_.-])(?:immortalwrt-imagebuilder|openwrt-custom|imagebuilder|customer)/|scripts/(?:build|customer)/')
+        workflow = (ROOT / ".github/workflows/build-immortalwrt-source.yml").read_text(encoding="utf-8")
+        self.assertLess(workflow.index("03-prepare-packages.sh"), workflow.index("./scripts/feeds install -a"))
 
     def test_resolve_ref_accepts_tag_and_normalizes_bare_version(self):
         self.write("bin/git", '''#!/bin/bash
@@ -132,6 +134,11 @@ esac
         bad = self.run_script("04-generate-config.sh", cwd=self.build)
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("luci-app-localclash", bad.stderr)
+
+        self.write("bin/make", "#!/bin/bash\nsed -i 's/^CONFIG_PACKAGE_dnsmasq=n$/CONFIG_PACKAGE_dnsmasq=y/' .config\n")
+        dnsmasq_conflict = self.run_script("04-generate-config.sh", cwd=self.build)
+        self.assertNotEqual(dnsmasq_conflict.returncode, 0)
+        self.assertIn("dnsmasq", dnsmasq_conflict.stderr)
 
     def test_compile_retries_serially_and_preserves_exit_code(self):
         self.write("openwrt/.config", "CONFIG_TARGET_rockchip=y\n")

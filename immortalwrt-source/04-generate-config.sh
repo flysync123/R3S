@@ -74,6 +74,13 @@ while IFS= read -r option; do
                 missing=1
             fi
             ;;
+        CONFIG_*=n)
+            enabled="${option%=n}=y"
+            if grep -Fqx -- "$enabled" .config; then
+                printf 'Excluded configuration was unexpectedly enabled: %s\n' "$enabled" >&2
+                missing=1
+            fi
+            ;;
     esac
 done < .config.requested
 exit "$missing"

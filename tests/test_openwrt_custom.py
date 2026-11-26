@@ -236,8 +236,14 @@ exit 90
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("luci-proto-wireguard", result.stderr)
 
+        self.write("test-bin/make", "#!/bin/bash\nsed -i 's/^CONFIG_PACKAGE_libustream-mbedtls=n$/CONFIG_PACKAGE_libustream-mbedtls=y/' .config\n")
+        mbedtls_result = self.run_script("05-generate-config.sh")
+        self.assertNotEqual(mbedtls_result.returncode, 0)
+        self.assertIn("libustream-mbedtls", mbedtls_result.stderr)
+
         self.write("test-bin/make", "#!/bin/bash\nexit 0\n")
         self.assertNotEqual(self.run_script("05-generate-config.sh", PROFILE="r3s\nCONFIG_BAD=y").returncode, 0)
+        self.assertNotEqual(self.run_script("05-generate-config.sh", ROOTFS_PARTSIZE="0128").returncode, 0)
 
     def test_collect_release_includes_customer_dependencies_and_checksums(self):
         build = self.tree / "openwrt"
