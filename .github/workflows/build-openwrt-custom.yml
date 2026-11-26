@@ -1,0 +1,171 @@
+name: Build OpenWrt Custom (NanoPi R3S)
+
+# ==============================================================================
+# 触发机制：基于官方原版 OpenWrt 源码 + openwrt-custom 模块化构建流 (workflow_dispatch)
+# ==============================================================================
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'OpenWrt 官方源码版本 Tag 或分支 (默认 v25.12.6)'
+        required: true
+        default: 'v25.12.6'
+        type: string
+
+concurrency:
+  group: r3s-openwrt-custom-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REPO_URL: https://github.com/openwrt/openwrt.git
+  REPO_BRANCH: ${{ github.event.inputs.branch || 'v25.12.6' }}
+  TARGET: "rockchip"
+  SUBTARGET: "armv8"
+  PROFILE: "friendlyarm_nanopi-r3s"
+  ROOTFS_PARTSIZE: "4096"
+  TZ: Asia/Shanghai
+  CCACHE_MAXSIZE: 1G
+  CCACHE_COMPILERCHECK: content
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout 仓库文件
+        uses: actions/checkout@v5
+
+      - name: 校验并规范化上游版本
+        run: |
+          resolved=$(bash openwrt-custom/01-resolve-ref.sh "$REPO_URL" "$REPO_BRANCH")
+          echo "REPO_BRANCH=$resolved" >> "$GITHUB_ENV"
+          echo "构建上游引用: $resolved"
+
+      - name: 清理磁盘空间与安装编译依赖
+        run: |
+          sudo rm -rf /etc/apt/sources.list.d/* /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -a -f || true
+          sudo -E apt-get -qq update
+          sudo -E apt-get -qq install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
+            bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib \
+            git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libfuse-dev libglib2.0-dev libgmp3-dev \
+            libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libpython3-dev libreadline-dev \
+            libssl-dev libtool lrzsz mkisofs mold msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 \
+            python3-pyelftools python3-setuptools qemu-utils rsync scons squashfs-tools subversion swig texinfo \
+            uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
+          sudo -E apt-get -qq autoremove --purge
+          sudo -E apt-get -qq clean
+          sudo timedatectl set-timezone "$TZ"
+          sudo bash "$GITHUB_WORKSPACE/openwrt-custom/02-prepare-swap.sh"
+
+      - name: 克隆 OpenWrt 官方源码
+        run: git clone --depth 1 --branch "$REPO_BRANCH" "$REPO_URL" openwrt
+
+      - name: 注入扩展 Feeds 源 (03-configure-feeds.sh)
+        run: |
+          cd openwrt
+          bash "$GITHUB_WORKSPACE/openwrt-custom/03-configure-feeds.sh"
+
+      - name: 更新 Feeds 仓库 (feeds update)
+        run: |
+          cd openwrt
+          ./scripts/feeds update -a
+
+      - name: 清理冲突包与拉取定制插件 (04-prepare-packages.sh)
+        run: |
+          cd openwrt
+          bash "$GITHUB_WORKSPACE/openwrt-custom/04-prepare-packages.sh"
+
+      - name: 安装 Feeds 索引 (feeds install)
+        run: |
+          cd openwrt
+          ./scripts/feeds install -a -f
+          ./scripts/feeds install -f -p passwall_packages sing-box v2ray-geodata
+          ./scripts/feeds install -f -p mosdns mosdns luci-app-mosdns geo2txt
+
+      - name: 生成并校验目标配置 (05-generate-config.sh)
+        run: |
+          cd openwrt
+          bash "$GITHUB_WORKSPACE/openwrt-custom/05-generate-config.sh"
+
+      - name: 恢复下载源码缓存
+        id: dl-cache
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: openwrt/dl
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu22-r3s-openwrt-custom-dl-v1-${{ hashFiles('openwrt/.config', 'openwrt-custom/dependencies.conf') }}-${{ github.run_id }}.${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ubuntu22-r3s-openwrt-custom-dl-v1-
+
+      - name: 恢复 C/C++ 与 Go 编译缓存
+        id: compile-cache
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: |
+            openwrt/.ccache
+            openwrt/tmp/go-build
+          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu22-r3s-openwrt-custom-compile-v1-${{ hashFiles('openwrt/.config', 'openwrt-custom/dependencies.conf') }}-${{ github.run_id }}.${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ubuntu22-r3s-openwrt-custom-compile-v1-
+
+      - name: 预下载依赖包 (make download)
+        id: download
+        run: |
+          cd openwrt
+          make download -j8
+
+      - name: 编译固件 (06-build-firmware.sh)
+        id: compile
+        run: |
+          cd openwrt
+          bash "$GITHUB_WORKSPACE/openwrt-custom/06-build-firmware.sh"
+
+      - name: 保存下载源码缓存
+        if: ${{ !cancelled() && steps.download.outcome == 'success' && steps.dl-cache.outputs.cache-primary-key != '' }}
+        uses: actions/cache/save@v5
+        continue-on-error: true
+        with:
+          path: openwrt/dl
+          key: ${{ steps.dl-cache.outputs.cache-primary-key }}
+
+      - name: 保存编译缓存
+        if: ${{ !cancelled() && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure') && steps.compile-cache.outputs.cache-primary-key != '' }}
+        uses: actions/cache/save@v5
+        continue-on-error: true
+        with:
+          path: |
+            openwrt/.ccache
+            openwrt/tmp/go-build
+          key: ${{ steps.compile-cache.outputs.cache-primary-key }}
+
+      - name: 保留编译日志
+        if: ${{ !cancelled() && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: openwrt-custom-build-logs-${{ github.run_id }}.${{ github.run_attempt }}
+          path: openwrt/build-logs/*.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: 整理发布固件与构建记录
+        run: bash openwrt-custom/07-collect-release.sh
+
+      - name: 上传构建固件到 Actions Artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.RELEASE_TAG }}
+          path: release_files/*
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: 发布至 GitHub Releases
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TITLE }}
+          files: release_files/*
+          token: ${{ secrets.GITHUB_TOKEN }}

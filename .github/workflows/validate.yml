@@ -1,0 +1,37 @@
+name: Validate scripts and isolated regression tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r3s-validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check shell syntax without executing router scripts
+        run: |
+          for route in immortalwrt-imagebuilder immortalwrt-source openwrt-custom; do
+            while IFS= read -r -d '' script; do
+              bash -n "$script"
+            done < <(find "$route" -maxdepth 1 -type f \( -name '*.sh' -o -name 'dependencies.conf' \) -print0)
+            for script in "$route/files/usr/bin/emmc-install" \
+                          "$route/files/etc/uci-defaults/99-r3s-optimize" \
+                          "$route/files/lib/preinit/81-r3s-upgrade-state" \
+                          "$route/files/etc/rc.button/power"; do
+              sh -n "$script"
+            done
+          done
+
+      - name: Run tests against temporary files and mocked commands
+        run: python3 -m unittest discover -s tests -v

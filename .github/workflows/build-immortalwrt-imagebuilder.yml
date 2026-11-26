@@ -1,0 +1,64 @@
+name: Build ImmortalWrt ImageBuilder (NanoPi R3S)
+
+# ==============================================================================
+# 触发机制：支持在 GitHub 仓库 Actions 页面手动一键点击构建 (workflow_dispatch)
+# ==============================================================================
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: r3s-immortalwrt-imagebuilder-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION: "25.12.2"                      # ImmortalWrt 固件版本（采用 apk 包管理器，Linux 6.12 内核）
+  TARGET: "rockchip"                      # 目标 SoC 架构大类（Rockchip 瑞芯微系列）
+  SUBTARGET: "armv8"                      # 目标子架构（64 位 ARMv8）
+  PROFILE: "friendlyarm_nanopi-r3s"       # 官方设备唯一标识符（NanoPi R3S / R3S LTS 专属 Profile）
+  ROOTFS_PARTSIZE: "4096"                 # 根分区大小：直接分配 4096MB (4GB)
+  TZ: Asia/Shanghai
+  PACKAGES: >-
+    luci luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn
+    luci-app-homeproxy sing-box luci-app-localclash zram-swap kmod-tcp-bbr kmod-r8169 r8169-firmware
+    kmod-gpio-button-hotplug kmod-nft-offload kmod-nft-tproxy luci-app-cpufreq
+    luci-app-nlbwmon luci-i18n-base-zh-cn luci-i18n-cpufreq-zh-cn
+    luci-i18n-homeproxy-zh-cn luci-i18n-nlbwmon-zh-cn htop curl fdisk e2fsprogs
+    partx-utils zstd autocore default-settings-chn fwtool jsonfilter
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout 仓库文件
+        uses: actions/checkout@v5
+
+      - name: 准备依赖并下载 ImageBuilder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses5-dev zlib1g-dev gawk git gettext libssl-dev xsltproc wget zstd
+          bash immortalwrt-imagebuilder/01-prepare-imagebuilder.sh
+
+      - name: 执行 ImageBuilder 固件打包 (含 immortalwrt-imagebuilder/files 注入)
+        run: bash immortalwrt-imagebuilder/02-build-image.sh
+
+      - name: 整理发布固件与构建记录
+        run: bash immortalwrt-imagebuilder/03-collect-release.sh
+
+      - name: 上传构建固件到 Actions Artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.RELEASE_TAG }}
+          path: release_files/*
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: 发布至 GitHub Releases
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TITLE }}
+          files: release_files/*
+          token: ${{ secrets.GITHUB_TOKEN }}
