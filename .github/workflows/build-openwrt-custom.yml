@@ -82,8 +82,8 @@ jobs:
         run: |
           cd openwrt
           ./scripts/feeds install -a -f
-          ./scripts/feeds install -f -p passwall_packages sing-box v2ray-geodata
-          ./scripts/feeds install -f -p mosdns mosdns luci-app-mosdns geo2txt
+          ./scripts/feeds install -f -p nikki nikki luci-app-nikki mihomo-meta
+          ./scripts/feeds install -f -p vantage luci-theme-vantage luci-app-vantage luci-app-vantage-aps luci-app-vantage-traffic
 
       - name: 生成并校验目标配置 (05-generate-config.sh)
         run: |

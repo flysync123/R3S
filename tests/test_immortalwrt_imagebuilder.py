@@ -46,7 +46,7 @@ esac
         self.write("imagebuilder-buildinfo/sha256sums", "fixture official metadata checksum\n")
         self.write("imagebuilder.sha256", "fixture archive checksum\n")
         self.write("ib/bin/targets/rockchip/armv8/profiles.json", "{}\n")
-        self.write("ib/bin/targets/rockchip/armv8/immortalwrt-rockchip-armv8.manifest", "luci - fixture\nluci-app-localclash - 0.100-r1\n")
+        self.write("ib/bin/targets/rockchip/armv8/immortalwrt-rockchip-armv8.manifest", "luci - fixture\nluci-app-nikki - 1.26.2-r1\n")
         for filesystem in ("squashfs", "ext4"):
             name = f"immortalwrt-25.12.2-friendlyarm_nanopi-r3s-{filesystem}-sysupgrade.img.gz"
             (self.output / name).write_bytes(b"fixture " + filesystem.encode())
@@ -65,7 +65,7 @@ esac
             PROFILE="friendlyarm_nanopi-r3s",
             ROOTFS_PARTSIZE="4096",
             IB_URL="https://example.invalid/imagebuilder.tar.zst",
-            PACKAGES="luci sing-box luci-app-localclash",
+            PACKAGES="luci nikki luci-app-nikki mihomo-meta luci-theme-vantage",
         )
 
     def write(self, relative, content):
@@ -97,7 +97,7 @@ esac
         self.assertFalse((self.release / "final.config").exists())
         info = (self.release / "build-info.txt").read_text()
         self.assertIn("route=ImmortalWrt-ImageBuilder\n", info)
-        self.assertIn("packages=luci sing-box luci-app-localclash\n", info)
+        self.assertIn("packages=luci nikki luci-app-nikki mihomo-meta luci-theme-vantage\n", info)
         self.assertIn("ImmortalWrt-R3S-ImageBuilder-25.12.2-123456789.1", (self.tree / "github.env").read_text())
         checked = set()
         for entry in (self.release / "sha256sums.txt").read_text().splitlines():

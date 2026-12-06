@@ -23,7 +23,7 @@ configure_network() {
 	checked_uci set network.lan.proto='static' &&
 	checked_uci add_list network.lan.ipaddr='10.0.0.1/24' &&
 	checked_uci set network.lan.netmask='255.255.255.0' &&
-	checked_uci set network.globals.packet_steering='1'
+	checked_uci set network.globals.packet_steering='2'
 }
 
 configure_dhcp() {
@@ -46,7 +46,8 @@ configure_system() {
 }
 
 configure_firewall() {
-	checked_uci set firewall.@defaults[0].flow_offloading='1'
+	# Disable flow offloading so Nikki nftables transparent proxy and nlbwmon accounting are not bypassed.
+	checked_uci set firewall.@defaults[0].flow_offloading='0'
 }
 
 configure_nlbwmon() {
@@ -64,7 +65,19 @@ configure_nlbwmon() {
 		esac
 	done
 	mkdir -p /etc/nlbwmon || return 1
-	checked_uci set nlbwmon.@nlbwmon[0].database_directory='/etc/nlbwmon'
+	checked_uci set nlbwmon.@nlbwmon[0].database_directory='/etc/nlbwmon' &&
+	checked_uci set nlbwmon.@nlbwmon[0].netlink_buffer_size='2097152'
+}
+
+configure_dropbear() {
+	checked_uci set dropbear.@dropbear[0].Interface='lan'
+}
+
+configure_luci() {
+	if uci -q get luci.themes >/dev/null; then
+		checked_uci set luci.themes.Maofan='/luci-static/maofan' || return 1
+	fi
+	checked_uci set luci.main.mediaurlbase='/luci-static/maofan'
 }
 
 # Save the checkpoint before committing the package. If power is lost between
@@ -158,6 +171,12 @@ if [ "$mode" = 'fresh' ] && [ "$(uci -q get r3s.state.defaults_version)" != '1' 
 	fi
 	if uci -q get nlbwmon.@nlbwmon[0] >/dev/null; then
 		run_phase nlbwmon_done nlbwmon configure_nlbwmon
+	fi
+	if uci -q get dropbear.@dropbear[0] >/dev/null; then
+		run_phase dropbear_done dropbear configure_dropbear
+	fi
+	if uci -q get luci.main >/dev/null; then
+		run_phase luci_done luci configure_luci
 	fi
 fi
 

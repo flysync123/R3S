@@ -1,14 +1,14 @@
 # NanoPi R3S / R3S LTS 固件自动构建
 
-本项目为 FriendlyElec NanoPi R3S / R3S LTS（`rockchip/armv8`）提供三条**完全独立、零复用**的 GitHub Actions 固件构建路线，默认根分区 `4096 MiB`，集成 **HomeProxy (`sing-box`)**、**localClash (`luci-app-localclash`)**、**Argon 中文界面**及常用网络与系统工具。
+本项目为 FriendlyElec NanoPi R3S / R3S LTS（`rockchip/armv8`）提供三条**完全独立、零复用**的 GitHub Actions 固件构建路线，默认根分区 `4096 MiB`，集成 **OpenWrt-nikki (`mihomo-meta`)**、**Maofan（默认主题/仪表盘）**、**Vantage 套件**、**LibreSpeed 测速**、**WireGuard / NATMap / ttyd / nlbwmon** 及常用网络与系统工具。
 
 ## 构建路线与目录结构
 
 | 构建路线 | 源码 / 基准 | 路线目录 | GitHub Actions 工作流 | 特色与额外组件 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ImmortalWrt ImageBuilder** | ImmortalWrt `25.12.2` 预编译包 | `immortalwrt-imagebuilder/` | `.github/workflows/build-immortalwrt-imagebuilder.yml` | 1~2 分钟快速组装；集成锁定 SHA256 的 `luci-app-localclash` `.apk` |
-| **ImmortalWrt Source** | ImmortalWrt 源码（默认 `v25.12.2`） | `immortalwrt-source/` | `.github/workflows/build-immortalwrt-source.yml` | 全源码交叉编译，支持 `ccache` / `dl` 缓存与失败单线程日志重试 |
-| **OpenWrt Custom** | 官方 OpenWrt 源码（默认 `v25.12.6`） | `openwrt-custom/` | `.github/workflows/build-openwrt-custom.yml` | 额外集成 `MosDNS`、`NATMap`、`WireGuard`、`ttyd`、`CoreMark`，并统一 OpenSSL TLS 后端 |
+| **ImmortalWrt ImageBuilder** | ImmortalWrt `25.12.2` 预编译包 | `immortalwrt-imagebuilder/` | `.github/workflows/build-immortalwrt-imagebuilder.yml` | 1~2 分钟快速组装；集成锁定 SHA256 的 Nikki / Vantage `.apk` 与 Maofan 套件 |
+| **ImmortalWrt Source** | ImmortalWrt 源码（默认 `v25.12.2`） | `immortalwrt-source/` | `.github/workflows/build-immortalwrt-source.yml` | 全源码交叉编译，集成锁定提交的 Nikki / Vantage / Maofan，支持 `ccache` / `dl` 缓存 |
+| **OpenWrt Custom** | 官方 OpenWrt 源码（默认 `v25.12.6`） | `openwrt-custom/` | `.github/workflows/build-openwrt-custom.yml` | 官方源码全量编译，集成 Nikki / Vantage / Maofan / LibreSpeed / NATMap / WireGuard / ttyd，并统一 OpenSSL TLS 后端 |
 
 各路线目录均包含独立构建脚本（`NN-verb-noun.sh`、`dependencies.conf`）与独立的路由器根目录覆盖层 `files/`：
 

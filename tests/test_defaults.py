@@ -106,11 +106,16 @@ def base_config():
             "@system[0].timezone": "GMT0", "@system[0].zonename": "UTC",
             "ntp": "timeserver", "ntp.server": ["0.openwrt.pool.ntp.org"],
         },
-        "firewall": {"@defaults[0]": "defaults", "@defaults[0].flow_offloading": "0"},
+        "firewall": {"@defaults[0]": "defaults", "@defaults[0].flow_offloading": "1"},
         "nlbwmon": {
             "@nlbwmon[0]": "nlbwmon",
             "@nlbwmon[0].local_network": ["192.168.0.0/16", "lan", "fc00::/7"],
             "@nlbwmon[0].database_directory": "/var/lib/nlbwmon",
+        },
+        "dropbear": {"@dropbear[0]": "dropbear", "@dropbear[0].Port": "22"},
+        "luci": {
+            "main": "core", "main.mediaurlbase": "/luci-static/bootstrap",
+            "themes": "internal", "themes.Bootstrap": "/luci-static/bootstrap",
         },
         "cpufreq": {"@settings[0]": "settings", "@settings[0].governor0": "schedutil"},
     }
@@ -223,7 +228,13 @@ class DefaultsTest(unittest.TestCase):
         config = self.data()["committed"]
         self.assertEqual(config["network"]["lan.ipaddr"], ["10.0.0.1/24"])
         self.assertEqual(config["network"]["lan.ip6assign"], "60")
+        self.assertEqual(config["network"]["globals.packet_steering"], "2")
+        self.assertEqual(config["firewall"]["@defaults[0].flow_offloading"], "0")
         self.assertEqual(config["nlbwmon"]["@nlbwmon[0].local_network"], ["lan", "fc00::/7"])
+        self.assertEqual(config["nlbwmon"]["@nlbwmon[0].netlink_buffer_size"], "2097152")
+        self.assertEqual(config["dropbear"]["@dropbear[0].Interface"], "lan")
+        self.assertEqual(config["luci"]["themes.Maofan"], "/luci-static/maofan")
+        self.assertEqual(config["luci"]["main.mediaurlbase"], "/luci-static/maofan")
         self.assertEqual(config["cpufreq"]["@settings[0].governor0"], "schedutil")
         self.assertEqual(config["r3s"]["state.defaults_version"], "1")
         self.assertNotIn("passwd", self.route_file("etc/uci-defaults/99-r3s-optimize").read_text())
@@ -293,11 +304,13 @@ class DefaultsTest(unittest.TestCase):
 
     def test_missing_optional_packages_are_skipped(self):
         config = base_config()
-        for package in ("nlbwmon", "cpufreq", "firewall"):
+        for package in ("nlbwmon", "cpufreq", "firewall", "dropbear", "luci"):
             del config[package]
         self.write_config(config)
         self.fresh()
         self.assertNotIn("nlbwmon", self.data()["committed"])
+        self.assertNotIn("dropbear", self.data()["committed"])
+        self.assertNotIn("luci", self.data()["committed"])
 
     def test_valid_custom_nlbwmon_list_is_unchanged(self):
         config = base_config()

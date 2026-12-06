@@ -13,7 +13,7 @@ if [ -f feeds.conf ]; then
 fi
 [ -f "$FEEDS_CONFIG" ] || { echo "ERROR: 未找到 OpenWrt feeds 配置。" >&2; exit 1; }
 
-sed -i -E '/^src-[^[:space:]]+[[:space:]]+(passwall_packages|passwall|nikki|mosdns)[[:space:]]/d' "$FEEDS_CONFIG"
+sed -i -E '/^src-[^[:space:]]+[[:space:]]+(passwall_packages|passwall|nikki|mosdns|vantage)[[:space:]]/d' "$FEEDS_CONFIG"
 FEEDS_TEMP=$(mktemp "${FEEDS_CONFIG}.XXXXXX")
 trap 'rm -f "$FEEDS_TEMP"' EXIT
 while IFS='|' read -r kind name url revision path; do
@@ -23,4 +23,4 @@ done < <(custom_dependencies)
 cat "$FEEDS_CONFIG" >> "$FEEDS_TEMP"
 mv "$FEEDS_TEMP" "$FEEDS_CONFIG"
 
-echo "✔ 已注入固定提交的 passwall_packages, mosdns 扩展源"
+echo "✔ 已注入固定提交的 nikki, vantage 扩展源"

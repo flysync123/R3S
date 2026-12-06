@@ -36,8 +36,8 @@ class SourceRouteTest(unittest.TestCase):
         self.release = self.tree / "release_files"
         self.dep_revision = ""
         for line in (ROOT / "immortalwrt-source/dependencies.conf").read_text(encoding="utf-8").splitlines():
-            if line.startswith("localclash-luci|"):
-                self.dep_revision = line.split("|")[2]
+            if line.startswith("package|luci-theme-maofan|"):
+                self.dep_revision = line.split("|")[3]
         self.env = dict(
             os.environ,
             GITHUB_WORKSPACE=shell_path(self.tree),
@@ -91,11 +91,12 @@ exit 90
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual(res.stdout.strip(), "v25.12.2")
 
-    def test_prepare_packages_installs_localclash_and_source_files(self):
-        self.write("fixtures/localclash-luci/openwrt/luci-app-localclash/Makefile", "PKG_NAME:=luci-app-localclash\n")
-        self.write("fixtures/localclash-luci/openwrt/luci-app-localclash/root/etc/config/localclash", "config subscription_schedule 'subscription_schedule'\n")
-        self.write("fixtures/localclash-luci/openwrt/luci-app-localclash/root/usr/libexec/rpcd/localclash", "#!/bin/sh\n")
-        self.write("fixtures/localclash-luci/README.md", "# outside openwrt package\n")
+    def test_prepare_packages_installs_maofan_feeds_and_source_files(self):
+        self.write("openwrt/feeds.conf.default", "src-git packages https://example.test/packages\nsrc-git nikki https://old.test\n")
+        for pkg in ("luci-theme-maofan", "luci-app-maofan", "maofan-data", "maofan-stun"):
+            self.write(f"fixtures/luci-theme-maofan/packages/{pkg}/Makefile", f"PKG_NAME:={pkg}\n")
+        self.write("fixtures/luci-theme-maofan/packages/maofan-data/root/etc/init.d/maofan-collector", "#!/bin/sh\n")
+        self.write("fixtures/luci-theme-maofan/README.md", "# outside openwrt package\n")
         self.write("immortalwrt-source/files/etc/uci-defaults/99-r3s-optimize", "#!/bin/sh\n")
         self.write("bin/git", f'''#!/bin/bash
 set -eu
@@ -109,31 +110,46 @@ shift 2
 if [ "$1" = -c ]; then shift 2; fi
 case "$1" in
     fetch) printf '%s\\n' "${{@: -1}}" > "$path/.test-revision" ;;
-    checkout) cp -a ../fixtures/localclash-luci/. "$path/" ;;
+    checkout) cp -a ../fixtures/luci-theme-maofan/. "$path/" ;;
     rev-parse) printf '%s\\n' "{self.dep_revision}" ;;
     *) exit 91 ;;
 esac
 ''')
         res = self.run_script("03-prepare-packages.sh", cwd=self.build)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        installed = self.build / "package/custom/luci-app-localclash"
-        self.assertTrue((installed / "Makefile").is_file())
-        self.assertTrue(os.access(installed / "root/usr/libexec/rpcd/localclash", os.X_OK))
-        self.assertFalse((installed / "README.md").exists())
+        feeds = (self.build / "feeds.conf.default").read_text(encoding="utf-8")
+        self.assertIn("src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git^", feeds)
+        self.assertIn("src-git vantage https://github.com/anothadev/luci-theme-vantage.git^", feeds)
+        for pkg in ("luci-theme-maofan", "luci-app-maofan", "maofan-data", "maofan-stun"):
+            installed = self.build / "package/custom" / pkg
+            self.assertTrue((installed / "Makefile").is_file())
+            self.assertFalse((installed / "README.md").exists())
+        self.assertTrue(os.access(self.build / "package/custom/maofan-data/root/etc/init.d/maofan-collector", os.X_OK))
         self.assertTrue((self.build / "files/etc/uci-defaults/99-r3s-optimize").is_file())
 
-    def test_generate_config_selects_localclash_and_checks_dropped_options(self):
+    def test_generate_config_selects_nikki_maofan_vantage_and_checks_dropped_options(self):
         self.write("bin/make", "#!/bin/bash\nexit 0\n")
         res = self.run_script("04-generate-config.sh", cwd=self.build)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         config = (self.build / ".config").read_text(encoding="utf-8")
-        self.assertIn("CONFIG_PACKAGE_luci-app-localclash=y\n", config)
-        self.assertIn("CONFIG_PACKAGE_luci-app-homeproxy=y\n", config)
+        for expected in (
+            "CONFIG_PACKAGE_nikki=y\n",
+            "CONFIG_PACKAGE_luci-app-nikki=y\n",
+            "CONFIG_PACKAGE_mihomo-meta=y\n",
+            "CONFIG_PACKAGE_luci-theme-maofan=y\n",
+            "CONFIG_PACKAGE_luci-app-maofan=y\n",
+            "CONFIG_PACKAGE_luci-theme-vantage=y\n",
+            "CONFIG_PACKAGE_luci-app-librespeed=y\n",
+            "CONFIG_PACKAGE_librespeed-go=y\n",
+        ):
+            self.assertIn(expected, config)
+        for removed in ("argon", "7dollar", "homeproxy", "sing-box", "localclash"):
+            self.assertNotIn(removed, config)
 
-        self.write("bin/make", "#!/bin/bash\nsed -i '/^CONFIG_PACKAGE_luci-app-localclash=y$/d' .config\n")
+        self.write("bin/make", "#!/bin/bash\nsed -i '/^CONFIG_PACKAGE_luci-app-nikki=y$/d' .config\n")
         bad = self.run_script("04-generate-config.sh", cwd=self.build)
         self.assertNotEqual(bad.returncode, 0)
-        self.assertIn("luci-app-localclash", bad.stderr)
+        self.assertIn("luci-app-nikki", bad.stderr)
 
         self.write("bin/make", "#!/bin/bash\nsed -i 's/^CONFIG_PACKAGE_dnsmasq=n$/CONFIG_PACKAGE_dnsmasq=y/' .config\n")
         dnsmasq_conflict = self.run_script("04-generate-config.sh", cwd=self.build)

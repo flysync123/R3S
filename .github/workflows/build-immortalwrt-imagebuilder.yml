@@ -18,11 +18,19 @@ env:
   ROOTFS_PARTSIZE: "4096"                 # 根分区大小：直接分配 4096MB (4GB)
   TZ: Asia/Shanghai
   PACKAGES: >-
-    luci luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn
-    luci-app-homeproxy sing-box luci-app-localclash zram-swap kmod-tcp-bbr kmod-r8169 r8169-firmware
-    kmod-gpio-button-hotplug kmod-nft-offload kmod-nft-tproxy luci-app-cpufreq
-    luci-app-nlbwmon luci-i18n-base-zh-cn luci-i18n-cpufreq-zh-cn
-    luci-i18n-homeproxy-zh-cn luci-i18n-nlbwmon-zh-cn htop curl fdisk e2fsprogs
+    -dnsmasq dnsmasq-full luci luci-i18n-base-zh-cn luci-theme-bootstrap
+    luci-theme-vantage luci-app-vantage luci-app-vantage-aps luci-app-vantage-traffic
+    luci-i18n-vantage-theme-zh-cn luci-i18n-vantage-zh-cn luci-i18n-vantage-aps-zh-cn luci-i18n-vantage-traffic-zh-cn
+    nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo-meta
+    luci-app-librespeed librespeed-cli librespeed-go
+    luci-app-ttyd luci-i18n-ttyd-zh-cn ttyd
+    luci-app-natmap luci-i18n-natmap-zh-cn
+    luci-proto-wireguard wireguard-tools kmod-wireguard
+    zram-swap kmod-tcp-bbr kmod-r8169 r8169-firmware
+    kmod-gpio-button-hotplug kmod-nft-offload kmod-nft-tproxy kmod-nft-socket kmod-tun kmod-inet-diag
+    luci-app-cpufreq luci-i18n-cpufreq-zh-cn
+    luci-app-nlbwmon luci-i18n-nlbwmon-zh-cn
+    htop curl yq ucode-mod-digest coremark fdisk e2fsprogs
     partx-utils zstd autocore default-settings-chn fwtool jsonfilter
 
 jobs:

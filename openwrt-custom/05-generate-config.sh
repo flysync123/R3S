@@ -29,34 +29,41 @@ CONFIG_DEVEL=y
 CONFIG_USE_MOLD=y
 CONFIG_CCACHE=y
 
-# 3. Web UI 与 Argon 中文界面
+# 3. Web UI、Maofan 默认主题与 Vantage 套件
 CONFIG_PACKAGE_luci=y
-CONFIG_PACKAGE_luci-theme-argon=y
-CONFIG_PACKAGE_luci-app-argon-config=y
 CONFIG_PACKAGE_luci-i18n-base-zh-cn=y
-CONFIG_PACKAGE_luci-i18n-argon-config-zh-cn=y
 CONFIG_LUCI_LANG_zh_Hans=y
+CONFIG_PACKAGE_luci-theme-bootstrap=y
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_luci-theme-vantage=y
+CONFIG_PACKAGE_luci-app-vantage=y
+CONFIG_PACKAGE_luci-app-vantage-aps=y
+CONFIG_PACKAGE_luci-app-vantage-traffic=y
+CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-vantage-aps-zh-cn=y
+CONFIG_PACKAGE_luci-i18n-vantage-traffic-zh-cn=y
 CONFIG_PACKAGE_autocore-arm=y
 
-# 4. 代理分流、DNS 与网络工具
+# 4. Nikki 透明代理、DNS 与网络工具
 CONFIG_PACKAGE_dnsmasq=n
 CONFIG_PACKAGE_dnsmasq-full=y
-CONFIG_PACKAGE_luci-app-homeproxy=y
-CONFIG_PACKAGE_luci-i18n-homeproxy-zh-cn=y
-CONFIG_PACKAGE_sing-box=y
-CONFIG_PACKAGE_luci-app-localclash=y
-CONFIG_PACKAGE_luci-app-mosdns=y
-CONFIG_PACKAGE_luci-i18n-mosdns-zh-cn=y
-CONFIG_PACKAGE_mosdns=y
-CONFIG_PACKAGE_v2ray-geoip=y
-CONFIG_PACKAGE_v2ray-geosite=y
-CONFIG_PACKAGE_geo2txt=y
+CONFIG_PACKAGE_nikki=y
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=y
+CONFIG_PACKAGE_mihomo-meta=y
 CONFIG_PACKAGE_ucode-mod-digest=y
 CONFIG_PACKAGE_yq=y
 CONFIG_PACKAGE_luci-app-natmap=y
 CONFIG_PACKAGE_luci-i18n-natmap-zh-cn=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
 CONFIG_PACKAGE_kmod-wireguard=y
+CONFIG_PACKAGE_luci-app-librespeed=y
+CONFIG_PACKAGE_librespeed-cli=y
+CONFIG_PACKAGE_librespeed-go=y
 
 # 5. 1GB 内存抗 OOM 与内核加速驱动
 CONFIG_PACKAGE_zram-swap=y
