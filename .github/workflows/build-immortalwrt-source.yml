@@ -72,6 +72,8 @@ jobs:
         run: |
           cd openwrt
           ./scripts/feeds update -a
+          rm -rf feeds/nikki/mihomo-alpha
+          ./scripts/feeds update -i nikki
 
       - name: 安装 Feeds 包索引 (feeds install)
         run: |

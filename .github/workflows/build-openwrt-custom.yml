@@ -72,6 +72,8 @@ jobs:
         run: |
           cd openwrt
           ./scripts/feeds update -a
+          rm -rf feeds/nikki/mihomo-alpha
+          ./scripts/feeds update -i nikki
 
       - name: 清理冲突包与拉取定制插件 (04-prepare-packages.sh)
         run: |

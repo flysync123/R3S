@@ -51,7 +51,6 @@ CONFIG_PACKAGE_luci-app-natmap=y
 CONFIG_PACKAGE_luci-i18n-natmap-zh-cn=y
 CONFIG_PACKAGE_luci-proto-wireguard=y
 CONFIG_PACKAGE_kmod-wireguard=y
-CONFIG_PACKAGE_luci-app-librespeed=y
 CONFIG_PACKAGE_librespeed-cli=y
 CONFIG_PACKAGE_librespeed-go=y
 CONFIG_PACKAGE_luci-app-ttyd=y

@@ -139,7 +139,7 @@ esac
             "CONFIG_PACKAGE_luci-theme-maofan=y\n",
             "CONFIG_PACKAGE_luci-app-maofan=y\n",
             "CONFIG_PACKAGE_luci-theme-vantage=y\n",
-            "CONFIG_PACKAGE_luci-app-librespeed=y\n",
+            "CONFIG_PACKAGE_librespeed-cli=y\n",
             "CONFIG_PACKAGE_librespeed-go=y\n",
         ):
             self.assertIn(expected, config)
