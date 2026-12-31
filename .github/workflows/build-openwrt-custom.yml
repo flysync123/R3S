@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: 'OpenWrt 官方源码版本 Tag 或分支 (默认 v25.12.6)'
+        description: 'OpenWrt 官方源码版本 Tag 或分支 (默认 v25.12.7)'
         required: true
-        default: 'v25.12.6'
+        default: 'v25.12.7'
         type: string
 
 concurrency:
@@ -18,7 +18,7 @@ concurrency:
 
 env:
   REPO_URL: https://github.com/openwrt/openwrt.git
-  REPO_BRANCH: ${{ github.event.inputs.branch || 'v25.12.6' }}
+  REPO_BRANCH: ${{ github.event.inputs.branch || 'v25.12.7' }}
   TARGET: "rockchip"
   SUBTARGET: "armv8"
   PROFILE: "friendlyarm_nanopi-r3s"

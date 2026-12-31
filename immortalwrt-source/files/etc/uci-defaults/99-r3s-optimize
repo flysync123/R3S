@@ -80,6 +80,11 @@ configure_luci() {
 	checked_uci set luci.main.mediaurlbase='/luci-static/maofan'
 }
 
+configure_librespeed() {
+	# Restrict librespeed-go to LAN interface only so it is not exposed on WAN.
+	checked_uci set librespeed-go.config.bind_address='10.0.0.1'
+}
+
 # Save the checkpoint before committing the package. If power is lost between
 # these writes, prefer keeping the current configuration over reapplying a
 # default that could replace a user's later changes. That conservative window
@@ -177,6 +182,9 @@ if [ "$mode" = 'fresh' ] && [ "$(uci -q get r3s.state.defaults_version)" != '1' 
 	fi
 	if uci -q get luci.main >/dev/null; then
 		run_phase luci_done luci configure_luci
+	fi
+	if uci -q get librespeed-go.config >/dev/null; then
+		run_phase librespeed_done librespeed-go configure_librespeed
 	fi
 fi
 

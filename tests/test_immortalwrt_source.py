@@ -47,7 +47,7 @@ class SourceRouteTest(unittest.TestCase):
             GITHUB_REPOSITORY="example/fixture",
             GITHUB_SHA=REVISION,
             BUILD_DIR=shell_path(self.build),
-            REPO_BRANCH="v25.12.2",
+            REPO_BRANCH="v25.12.3",
             TARGET="rockchip",
             SUBTARGET="armv8",
             PROFILE="friendlyarm_nanopi-r3s",
@@ -82,14 +82,14 @@ class SourceRouteTest(unittest.TestCase):
 if [ "$1" = check-ref-format ]; then exec /usr/bin/git "$@"; fi
 if [ "$1" = ls-remote ]; then
     ref=${@: -1}
-    if [ "$ref" = "refs/tags/v25.12.2" ]; then exit 0; fi
+    if [ "$ref" = "refs/tags/v25.12.3" ]; then exit 0; fi
     exit 2
 fi
 exit 90
 ''')
-        res = self.run_script("01-resolve-ref.sh", "https://example.invalid/immortalwrt.git", "25.12.2")
+        res = self.run_script("01-resolve-ref.sh", "https://example.invalid/immortalwrt.git", "25.12.3")
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertEqual(res.stdout.strip(), "v25.12.2")
+        self.assertEqual(res.stdout.strip(), "v25.12.3")
 
     def test_prepare_packages_installs_maofan_feeds_and_source_files(self):
         self.write("openwrt/feeds.conf.default", "src-git packages https://example.test/packages\nsrc-git nikki https://old.test\n")
@@ -139,6 +139,7 @@ esac
             "CONFIG_PACKAGE_luci-theme-maofan=y\n",
             "CONFIG_PACKAGE_luci-app-maofan=y\n",
             "CONFIG_PACKAGE_luci-theme-vantage=y\n",
+            "CONFIG_PACKAGE_luci-app-librespeed=y\n",
             "CONFIG_PACKAGE_librespeed-cli=y\n",
             "CONFIG_PACKAGE_librespeed-go=y\n",
         ):
@@ -196,7 +197,7 @@ esac
         revisions = (self.release / "source-revisions.tsv").read_text()
         self.assertIn(f"pinned-sources/localclash-luci\t{REVISION}\t", revisions)
         self.assertIn("route=ImmortalWrt-Source\n", (self.release / "build-info.txt").read_text())
-        self.assertIn(f"ImmortalWrt-R3S-Source-v25.12.2-{REVISION[:12]}-123456789.1", (self.tree / "github.env").read_text())
+        self.assertIn(f"ImmortalWrt-R3S-Source-v25.12.3-{REVISION[:12]}-123456789.1", (self.tree / "github.env").read_text())
         checked = set()
         for entry in (self.release / "sha256sums.txt").read_text().splitlines():
             digest, filename = entry[:64], entry[66:]

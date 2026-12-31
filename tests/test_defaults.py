@@ -117,6 +117,10 @@ def base_config():
             "main": "core", "main.mediaurlbase": "/luci-static/bootstrap",
             "themes": "internal", "themes.Bootstrap": "/luci-static/bootstrap",
         },
+        "librespeed-go": {
+            "config": "librespeed-go", "config.enabled": "0",
+            "config.bind_address": "", "config.listen_port": "8989",
+        },
         "cpufreq": {"@settings[0]": "settings", "@settings[0].governor0": "schedutil"},
     }
 
@@ -235,6 +239,7 @@ class DefaultsTest(unittest.TestCase):
         self.assertEqual(config["dropbear"]["@dropbear[0].Interface"], "lan")
         self.assertEqual(config["luci"]["themes.Maofan"], "/luci-static/maofan")
         self.assertEqual(config["luci"]["main.mediaurlbase"], "/luci-static/maofan")
+        self.assertEqual(config["librespeed-go"]["config.bind_address"], "10.0.0.1")
         self.assertEqual(config["cpufreq"]["@settings[0].governor0"], "schedutil")
         self.assertEqual(config["r3s"]["state.defaults_version"], "1")
         self.assertNotIn("passwd", self.route_file("etc/uci-defaults/99-r3s-optimize").read_text())
@@ -304,13 +309,14 @@ class DefaultsTest(unittest.TestCase):
 
     def test_missing_optional_packages_are_skipped(self):
         config = base_config()
-        for package in ("nlbwmon", "cpufreq", "firewall", "dropbear", "luci"):
+        for package in ("nlbwmon", "cpufreq", "firewall", "dropbear", "luci", "librespeed-go"):
             del config[package]
         self.write_config(config)
         self.fresh()
         self.assertNotIn("nlbwmon", self.data()["committed"])
         self.assertNotIn("dropbear", self.data()["committed"])
         self.assertNotIn("luci", self.data()["committed"])
+        self.assertNotIn("librespeed-go", self.data()["committed"])
 
     def test_valid_custom_nlbwmon_list_is_unchanged(self):
         config = base_config()

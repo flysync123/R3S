@@ -6,9 +6,9 @@
 
 | 构建路线 | 源码 / 基准 | 路线目录 | GitHub Actions 工作流 | 特色与额外组件 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ImmortalWrt ImageBuilder** | ImmortalWrt `25.12.2` 预编译包 | `immortalwrt-imagebuilder/` | `.github/workflows/build-immortalwrt-imagebuilder.yml` | 1~2 分钟快速组装；集成锁定 SHA256 的 Nikki / Vantage `.apk` 与 Maofan 套件 |
-| **ImmortalWrt Source** | ImmortalWrt 源码（默认 `v25.12.2`） | `immortalwrt-source/` | `.github/workflows/build-immortalwrt-source.yml` | 全源码交叉编译，集成锁定提交的 Nikki / Vantage / Maofan，支持 `ccache` / `dl` 缓存 |
-| **OpenWrt Custom** | 官方 OpenWrt 源码（默认 `v25.12.6`） | `openwrt-custom/` | `.github/workflows/build-openwrt-custom.yml` | 官方源码全量编译，集成 Nikki / Vantage / Maofan / LibreSpeed / NATMap / WireGuard / ttyd，并统一 OpenSSL TLS 后端 |
+| **ImmortalWrt ImageBuilder** | ImmortalWrt `25.12.3` 预编译包 | `immortalwrt-imagebuilder/` | `.github/workflows/build-immortalwrt-imagebuilder.yml` | 1~2 分钟快速组装；集成锁定 SHA256 的 Nikki / Vantage `.apk` 与 Maofan 套件 |
+| **ImmortalWrt Source** | ImmortalWrt 源码（默认 `v25.12.3`） | `immortalwrt-source/` | `.github/workflows/build-immortalwrt-source.yml` | 全源码交叉编译，集成锁定提交的 Nikki / Vantage / Maofan，支持 `ccache` / `dl` 缓存 |
+| **OpenWrt Custom** | 官方 OpenWrt 源码（默认 `v25.12.7`） | `openwrt-custom/` | `.github/workflows/build-openwrt-custom.yml` | 官方源码全量编译，集成 Nikki / Vantage / Maofan / LibreSpeed / NATMap / WireGuard / ttyd，并统一 OpenSSL TLS 后端 |
 
 各路线目录均包含独立构建脚本（`NN-verb-noun.sh`、`dependencies.conf`）与独立的路由器根目录覆盖层 `files/`：
 

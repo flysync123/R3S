@@ -5,7 +5,7 @@ set -euo pipefail
 repository=${1:?Usage: 01-resolve-ref.sh repository branch-or-version}
 requested=${2:?Usage: 01-resolve-ref.sh repository branch-or-version}
 git check-ref-format "refs/heads/$requested" >/dev/null 2>&1 || {
-    echo '::error::版本或分支名称格式无效，请使用 v25.12.2 或 openwrt-25.12 这样的名称。' >&2
+    echo '::error::版本或分支名称格式无效，请使用 v25.12.3 或 openwrt-25.12 这样的名称。' >&2
     exit 1
 }
 

@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERSION: "25.12.2"                      # ImmortalWrt 固件版本（采用 apk 包管理器，Linux 6.12 内核）
+  VERSION: "25.12.3"                      # ImmortalWrt 固件版本（采用 apk 包管理器，Linux 6.12 内核）
   TARGET: "rockchip"                      # 目标 SoC 架构大类（Rockchip 瑞芯微系列）
   SUBTARGET: "armv8"                      # 目标子架构（64 位 ARMv8）
   PROFILE: "friendlyarm_nanopi-r3s"       # 官方设备唯一标识符（NanoPi R3S / R3S LTS 专属 Profile）

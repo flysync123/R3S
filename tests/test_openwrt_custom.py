@@ -62,7 +62,7 @@ class OpenWrtCustomRouteTest(unittest.TestCase):
                 self.write(relative + "/.test-revision", revision + "\n")
         maofan_fixture = "test-fixtures/luci-theme-maofan/"
         for pkg in ("luci-theme-maofan", "luci-app-maofan", "maofan-data", "maofan-stun"):
-            self.write(f"{maofan_fixture}packages/{pkg}/Makefile", f"PKG_NAME:={pkg}\nPKG_VERSION:=1.1.0\n")
+            self.write(f"{maofan_fixture}packages/{pkg}/Makefile", f"PKG_NAME:={pkg}\nPKG_VERSION:=1.3.6\n")
         self.write(maofan_fixture + "packages/maofan-data/root/etc/init.d/maofan-collector", "#!/bin/sh\n")
         self.write(maofan_fixture + "scripts/unrelated.sh", "# repo helper outside openwrt package\n")
         self.write("package/base-files/files/etc/shadow", "root:*:0:0:99999:7:::\n")
@@ -103,14 +103,14 @@ esac
 if [ "$1" = check-ref-format ]; then exec /usr/bin/git "$@"; fi
 if [ "$1" = ls-remote ]; then
     ref=${@: -1}
-    if [ "$ref" = "refs/tags/v25.12.6" ]; then exit 0; fi
+    if [ "$ref" = "refs/tags/v25.12.7" ]; then exit 0; fi
     exit 2
 fi
 exit 90
 ''')
-        res = self.run_script("01-resolve-ref.sh", "https://example.invalid/openwrt.git", "25.12.6")
+        res = self.run_script("01-resolve-ref.sh", "https://example.invalid/openwrt.git", "25.12.7")
         self.assert_success(res)
-        self.assertEqual(res.stdout.strip(), "v25.12.6")
+        self.assertEqual(res.stdout.strip(), "v25.12.7")
         bad = self.run_script("01-resolve-ref.sh", "https://example.invalid/openwrt.git", "bad ref")
         self.assertNotEqual(bad.returncode, 0)
 
@@ -270,7 +270,7 @@ esac
             GITHUB_REPOSITORY="example/fixture",
             GITHUB_SHA=REVISION,
             BUILD_DIR=shell_path(build),
-            REPO_BRANCH="v25.12.6",
+            REPO_BRANCH="v25.12.7",
             TARGET="rockchip",
             SUBTARGET="armv8",
             PROFILE="friendlyarm_nanopi-r3s",
@@ -282,7 +282,7 @@ esac
         self.assertIn(f"pinned-sources/localclash-luci\t{REVISION}\t",
                       (release / "source-revisions.tsv").read_text())
         self.assertIn("route=OpenWrt-Custom\n", (release / "build-info.txt").read_text())
-        self.assertIn(f"OpenWrt-R3S-Custom-v25.12.6-{REVISION[:12]}-123456789.1",
+        self.assertIn(f"OpenWrt-R3S-Custom-v25.12.7-{REVISION[:12]}-123456789.1",
                       (self.tree / "github.env").read_text())
         checked = set()
         for entry in (release / "sha256sums.txt").read_text().splitlines():
