@@ -112,7 +112,7 @@ def base_config():
             "@nlbwmon[0].local_network": ["192.168.0.0/16", "lan", "fc00::/7"],
             "@nlbwmon[0].database_directory": "/var/lib/nlbwmon",
         },
-        "dropbear": {"@dropbear[0]": "dropbear", "@dropbear[0].Port": "22"},
+        "dropbear": {"@dropbear[0]": "dropbear", "@dropbear[0].Port": "22", "@dropbear[0].Interface": "lan"},
         "luci": {
             "main": "core", "main.mediaurlbase": "/luci-static/bootstrap",
             "themes": "internal", "themes.Bootstrap": "/luci-static/bootstrap",
@@ -236,7 +236,8 @@ class DefaultsTest(unittest.TestCase):
         self.assertEqual(config["firewall"]["@defaults[0].flow_offloading"], "0")
         self.assertEqual(config["nlbwmon"]["@nlbwmon[0].local_network"], ["lan", "fc00::/7"])
         self.assertEqual(config["nlbwmon"]["@nlbwmon[0].netlink_buffer_size"], "2097152")
-        self.assertEqual(config["dropbear"]["@dropbear[0].Interface"], "lan")
+        self.assertEqual(config["dropbear"]["@dropbear[0].DirectInterface"], "lan")
+        self.assertNotIn("@dropbear[0].Interface", config["dropbear"])
         self.assertEqual(config["luci"]["themes.Maofan"], "/luci-static/maofan")
         self.assertEqual(config["luci"]["main.mediaurlbase"], "/luci-static/maofan")
         self.assertEqual(config["librespeed-go"]["config.bind_address"], "10.0.0.1")

@@ -70,7 +70,10 @@ configure_nlbwmon() {
 }
 
 configure_dropbear() {
-	checked_uci set dropbear.@dropbear[0].Interface='lan'
+	if uci -q get dropbear.@dropbear[0].Interface >/dev/null; then
+		checked_uci delete dropbear.@dropbear[0].Interface || return 1
+	fi
+	checked_uci set dropbear.@dropbear[0].DirectInterface='lan'
 }
 
 configure_luci() {
